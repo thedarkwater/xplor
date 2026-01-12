@@ -69,6 +69,46 @@ POST /api/actions/find-data
 
 ---
 
+## ⚡ Action Execution
+
+### Execute Action
+
+```http
+POST /api/actions/execute
+```
+
+**Description:** Executes the action for multiple users using Playwright automation
+
+**Request:**
+```json
+{
+  "actionId": "507f1f77bcf86cd799439011",
+  "userIds": ["gologin-profile-1", "gologin-profile-2"]
+}
+```
+
+**Response:**
+```json
+[
+  {
+    "userId": "gologin-profile-1",
+    "success": true,
+    "data": {
+      "executed": true
+    }
+  }
+]
+```
+
+**What it does:**
+- Fetches action code from database
+- Executes Playwright automation via Darkwater API
+- Uses GoLogin browser profiles
+- Handles captcha triggers automatically
+- Returns execution results
+
+---
+
 ## 📝 CRUD Operations
 
 ### Create Action
@@ -179,11 +219,15 @@ Interactive Swagger UI for testing all endpoints
 | Category | Endpoints | Description |
 |----------|-----------|-------------|
 | **External Services** | 2 | AI generation & action data discovery |
+| **Action Execution** | 1 | Execute actions with Playwright |
 | **CRUD Operations** | 7 | Database operations |
 | **System** | 2 | Health & docs |
-| **Total** | **11** | Complete REST API |
+| **Total** | **12** | Complete REST API |
 
-**Note:** External services discover and enrich action data but do NOT execute actions. Actual execution will be implemented separately.
+**Complete workflow available:**
+1. Discover actions (AI)
+2. Find action data (browser automation)
+3. Execute actions (Playwright automation)
 
 ---
 

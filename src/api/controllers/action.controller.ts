@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import * as actionService from '../../services/action/action.service.js';
 import { getWebsiteActions } from '../../services/action/findActionsFromWebsite.service.js';
 import { findActionData } from '../../services/action/findActionData.service.js';
+import { executeAction } from '../../services/action/executeAction.service.js';
 
 export async function createActionHandler(req: Request, res: Response) {
   try {
@@ -107,5 +108,28 @@ export async function findActionDataHandler(req: Request, res: Response) {
     res.json(results);
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+}
+
+export async function executeActionHandler(req: Request, res: Response) {
+  try {
+    const { actionId, userIds } = req.body;
+    
+    if (!actionId || !userIds) {
+      res.status(400).json({ 
+        error: 'actionId and userIds (array) are required' 
+      });
+      return;
+    }
+
+    if (!Array.isArray(userIds)) {
+      res.status(400).json({ error: 'userIds must be an array' });
+      return;
+    }
+
+    const results = await executeAction(actionId, userIds);
+    res.json(results);
+  } catch (error) {
+    res.status(404).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
 }

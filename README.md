@@ -76,10 +76,14 @@ Create a `.env` file:
 ```env
 MONGODB_URL=mongodb://localhost:27017/xplor
 GENERATOR_URL=http://195.154.212.182:7001
-BASE_URL=http://localhost:8002
+DARKWATER_URL=http://localhost:8002
 NODE_ENV=development
 PORT=3000
 ```
+
+**API Endpoints:**
+- `GENERATOR_URL`: AI service for action discovery
+- `DARKWATER_URL`: Playwright automation service for action execution
 
 ## Architecture
 
@@ -146,13 +150,21 @@ curl -X POST http://localhost:3000/api/actions/generate \
   -H "Content-Type: application/json" \
   -d '{"websiteURL": "https://instagram.com"}'
 
-# Find action data (discover paths & selectors to execute action later)
+# Find action data (discover paths & selectors)
 curl -X POST http://localhost:3000/api/actions/find-data \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
     "userIds": ["user1", "user2"],
     "websiteURL": "https://twitter.com"
+  }'
+
+# Execute action for users
+curl -X POST http://localhost:3000/api/actions/execute \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["user1", "user2"]
   }'
 
 # Create an action manually

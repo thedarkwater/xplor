@@ -111,6 +111,66 @@ router.post('/find-data', actionController.findActionDataHandler);
 
 /**
  * @swagger
+ * /api/actions/execute:
+ *   post:
+ *     summary: Execute an action for multiple users
+ *     description: Executes the action using Playwright automation with the code from database
+ *     tags: [Action Execution]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - actionId
+ *               - userIds
+ *             properties:
+ *               actionId:
+ *                 type: string
+ *                 example: 507f1f77bcf86cd799439011
+ *                 description: MongoDB ObjectId of the action to execute
+ *               userIds:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["user-id-1", "user-id-2"]
+ *                 description: GoLogin profile IDs to execute action for
+ *     responses:
+ *       200:
+ *         description: Action execution results
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   userId:
+ *                     type: string
+ *                   success:
+ *                     type: boolean
+ *                   data:
+ *                     type: object
+ *                   error:
+ *                     type: string
+ *       400:
+ *         description: Invalid input
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       404:
+ *         description: Action not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/execute', actionController.executeActionHandler);
+
+/**
+ * @swagger
  * /api/actions:
  *   post:
  *     summary: Create a new action

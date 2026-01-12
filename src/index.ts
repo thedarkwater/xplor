@@ -1,6 +1,7 @@
 export {
   getWebsiteActions,
   findActionData,
+  executeAction,
   createAction,
   getActionById,
   getAllActions,

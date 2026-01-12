@@ -126,6 +126,66 @@ Uses browser automation to analyze the website and saves the discovered data to 
 
 ---
 
+### Execute Action
+
+```http
+POST /api/actions/execute
+```
+
+Executes the action for multiple users using Playwright automation.
+
+**Request Body:**
+```json
+{
+  "actionId": "507f1f77bcf86cd799439011",
+  "userIds": ["gologin-profile-1", "gologin-profile-2"]
+}
+```
+
+**Response (200 OK):**
+```json
+[
+  {
+    "userId": "gologin-profile-1",
+    "success": true,
+    "data": {
+      "executed": true
+    }
+  },
+  {
+    "userId": "gologin-profile-2",
+    "success": true,
+    "data": {
+      "executed": true
+    }
+  }
+]
+```
+
+**What it does:**
+1. Fetches action from database by ID
+2. For each user profile (GoLogin ID):
+3. Calls Darkwater API `/execute-playwright`
+4. Executes Playwright actions with the action code
+5. Handles captcha triggers
+6. Returns execution results
+
+**Response (400 Bad Request):**
+```json
+{
+  "error": "actionId and userIds (array) are required"
+}
+```
+
+**Response (404 Not Found):**
+```json
+{
+  "error": "Action with id 507f1f77bcf86cd799439011 not found"
+}
+```
+
+---
+
 ## CRUD Operations
 
 ### Create Action
@@ -380,6 +440,17 @@ curl -X POST http://localhost:3000/api/actions/find-data \
   }'
 ```
 
+#### Execute Action
+
+```bash
+curl -X POST http://localhost:3000/api/actions/execute \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["user-id-1", "user-id-2"]
+  }'
+```
+
 ### CRUD Operations
 
 #### Create Action
@@ -475,6 +546,11 @@ http POST :3000/api/actions/find-data \
   userIds:='["user1", "user2"]' \
   websiteURL=https://twitter.com
 
+# Execute action
+http POST :3000/api/actions/execute \
+  actionId=507f1f77bcf86cd799439011 \
+  userIds:='["user1", "user2"]'
+
 # Create action
 http POST :3000/api/actions \
   websiteURL=https://twitter.com \
@@ -497,6 +573,7 @@ http :3000/api/actions/search/twitter
 |--------|----------|-------------|-----|
 | POST | `/api/actions/generate` | Generate actions from website (AI) | External Services |
 | POST | `/api/actions/find-data` | Find action data (paths, selectors) | External Services |
+| POST | `/api/actions/execute` | Execute action for users | Action Execution |
 | POST | `/api/actions` | Create new action | Actions |
 | GET | `/api/actions` | Get all actions | Actions |
 | GET | `/api/actions/:id` | Get action by ID | Actions |

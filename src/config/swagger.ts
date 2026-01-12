@@ -28,7 +28,11 @@ const options: swaggerJsdoc.Options = {
       },
       {
         name: 'External Services',
-        description: 'External API integrations',
+        description: 'External API integrations for action discovery',
+      },
+      {
+        name: 'Action Execution',
+        description: 'Execute actions using Playwright automation',
       },
     ],
     components: {

@@ -31,7 +31,7 @@ export async function findActionData(
   userArray: string[],
   websiteURL: string
 ): Promise<ActionResult[]> {
-  const baseURL = ENV.BASE_URL;
+  const darkwaterURL = ENV.DARKWATER_URL;
   const results: ActionResult[] = [];
 
   for (const userId of userArray) {
@@ -46,7 +46,7 @@ export async function findActionData(
         save_playwright_trace: true,
       };
 
-      const response = await fetch(`${baseURL}/action`, {
+      const response = await fetch(`${darkwaterURL}/action`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

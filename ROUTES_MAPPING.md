@@ -45,7 +45,7 @@ const results = await findActionData(actionName, userIds, websiteURL);
 ```
 
 **What it does:**
-1. For each user, calls external API at `BASE_URL/action`
+1. For each user, calls external API at `DARKWATER_URL/action`
 2. Uses browser automation with GoLogin profile to analyze the website
 3. Discovers the actionURL (path to the action)
 4. Finds the CSS selector or code needed to execute the action
