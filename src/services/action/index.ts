@@ -1,5 +1,5 @@
 export { getWebsiteActions } from './findActionsFromWebsite.service.js';
-export { findActionData } from './findDataFromAction.service.js';
+export { findActionData } from './findActionData.service.js';
 export {
   createAction,
   getActionById,

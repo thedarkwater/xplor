@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import * as actionService from '../../services/action/action.service.js';
 import { getWebsiteActions } from '../../services/action/findActionsFromWebsite.service.js';
-import { findActionData } from '../../services/action/findDataFromAction.service.js';
+import { findActionData } from '../../services/action/findActionData.service.js';
 
 export async function createActionHandler(req: Request, res: Response) {
   try {

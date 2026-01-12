@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { findActionData } from '../services/action/findDataFromAction.service.js';
+import { findActionData } from '../services/action/findActionData.service.js';
 
 global.fetch = vi.fn();
 
