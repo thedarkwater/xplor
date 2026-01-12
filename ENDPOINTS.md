@@ -30,13 +30,13 @@ POST /api/actions/generate
 
 ---
 
-### Execute Action for Users
+### Find Action Data
 
 ```http
-POST /api/actions/execute
+POST /api/actions/find-data
 ```
 
-**Description:** Executes an action for multiple users using browser automation
+**Description:** Discovers action metadata (paths, CSS selectors) needed to execute an action. Does NOT execute the action.
 
 **Request:**
 ```json
@@ -60,6 +60,12 @@ POST /api/actions/execute
   }
 ]
 ```
+
+**What it does:**
+- Uses browser automation to analyze the website
+- Finds the URL/path for the action
+- Discovers CSS selectors or code to trigger the action
+- Saves discovered data to MongoDB for later use
 
 ---
 
@@ -172,10 +178,12 @@ Interactive Swagger UI for testing all endpoints
 
 | Category | Endpoints | Description |
 |----------|-----------|-------------|
-| **External Services** | 2 | AI generation & browser automation |
+| **External Services** | 2 | AI generation & action data discovery |
 | **CRUD Operations** | 7 | Database operations |
 | **System** | 2 | Health & docs |
 | **Total** | **11** | Complete REST API |
+
+**Note:** External services discover and enrich action data but do NOT execute actions. Actual execution will be implemented separately.
 
 ---
 

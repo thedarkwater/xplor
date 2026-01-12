@@ -67,13 +67,16 @@ Generates available actions for a website using external AI API.
 
 ---
 
-### Execute Action for Users
+### Find Action Data (Discover Paths & Selectors)
 
 ```http
-POST /api/actions/execute
+POST /api/actions/find-data
 ```
 
-Executes an action for multiple users using browser automation and saves results to database.
+Discovers and enriches action data by finding the actionURL and CSS selectors needed to execute an action. 
+Uses browser automation to analyze the website and saves the discovered data to the database.
+
+**Important:** This does NOT execute the action - it only discovers the technical details needed to execute it later.
 
 **Request Body:**
 ```json
@@ -105,6 +108,14 @@ Executes an action for multiple users using browser automation and saves results
   }
 ]
 ```
+
+**What it does:**
+1. For each user profile (GoLogin ID)
+2. Opens browser and navigates to the website
+3. Finds the path/URL for the action
+4. Discovers the CSS selector or code to trigger the action
+5. Saves the discovered data (actionURL, code) to MongoDB
+6. Returns the enriched data for all users
 
 **Response (400 Bad Request):**
 ```json
@@ -357,10 +368,10 @@ curl -X POST http://localhost:3000/api/actions/generate \
   }'
 ```
 
-#### Execute Action for Users
+#### Find Action Data
 
 ```bash
-curl -X POST http://localhost:3000/api/actions/execute \
+curl -X POST http://localhost:3000/api/actions/find-data \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
@@ -458,8 +469,8 @@ pip install httpie
 http POST :3000/api/actions/generate \
   websiteURL=https://instagram.com
 
-# Execute action for users
-http POST :3000/api/actions/execute \
+# Find action data (discover paths & selectors)
+http POST :3000/api/actions/find-data \
   actionName=like \
   userIds:='["user1", "user2"]' \
   websiteURL=https://twitter.com
@@ -485,7 +496,7 @@ http :3000/api/actions/search/twitter
 | Method | Endpoint | Description | Tag |
 |--------|----------|-------------|-----|
 | POST | `/api/actions/generate` | Generate actions from website (AI) | External Services |
-| POST | `/api/actions/execute` | Execute action for multiple users | External Services |
+| POST | `/api/actions/find-data` | Find action data (paths, selectors) | External Services |
 | POST | `/api/actions` | Create new action | Actions |
 | GET | `/api/actions` | Get all actions | Actions |
 | GET | `/api/actions/:id` | Get action by ID | Actions |

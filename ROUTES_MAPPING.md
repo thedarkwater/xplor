@@ -25,10 +25,10 @@ const actions = await getWebsiteActions(websiteURL);
 
 ---
 
-### POST /api/actions/execute
-**Controller:** `executeActionForUsersHandler`  
+### POST /api/actions/find-data
+**Controller:** `findActionDataHandler`  
 **Service:** `findActionData` from `findActionData.service.ts`  
-**Description:** Executes an action for multiple users and saves to database
+**Description:** Discovers and enriches action data (finds paths, selectors) - does NOT execute the action
 
 **Request:**
 ```json
@@ -46,9 +46,13 @@ const results = await findActionData(actionName, userIds, websiteURL);
 
 **What it does:**
 1. For each user, calls external API at `BASE_URL/action`
-2. Executes browser automation with GoLogin profile
-3. Saves action data (actionURL, code) to MongoDB
-4. Returns execution results for all users
+2. Uses browser automation with GoLogin profile to analyze the website
+3. Discovers the actionURL (path to the action)
+4. Finds the CSS selector or code needed to execute the action
+5. Saves discovered data (actionURL, code) to MongoDB
+6. Returns the enriched action data for all users
+
+**Important:** This enriches the action data but does NOT execute the action itself. The actual execution will be in a separate function.
 
 ---
 
@@ -111,7 +115,7 @@ src/
 │   ├── controllers/
 │   │   └── action.controller.ts
 │   │       ├── generateActionsFromWebsiteHandler()
-│   │       ├── executeActionForUsersHandler()    ← Calls findActionData
+│   │       ├── findActionDataHandler()           ← Calls findActionData (enrichment only)
 │   │       ├── createActionHandler()
 │   │       ├── getAllActionsHandler()
 │   │       ├── getActionByIdHandler()
@@ -122,7 +126,7 @@ src/
 │   └── routes/
 │       └── action.routes.ts
 │           ├── POST /api/actions/generate
-│           ├── POST /api/actions/execute       ← Route for findActionData
+│           ├── POST /api/actions/find-data     ← Route for findActionData (enrichment)
 │           ├── POST /api/actions
 │           ├── GET /api/actions
 │           ├── GET /api/actions/:id
@@ -151,14 +155,14 @@ src/
 
 ---
 
-## 🧪 Testing the Execute Route
+## 🧪 Testing the Find Data Route
 
 ```bash
 # Start server
 npm run dev
 
-# Execute action for users (calls findActionData)
-curl -X POST http://localhost:3000/api/actions/execute \
+# Find action data (calls findActionData - enrichment only, no execution)
+curl -X POST http://localhost:3000/api/actions/find-data \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
@@ -193,8 +197,10 @@ curl -X POST http://localhost:3000/api/actions/execute \
 
 ## ✅ Summary
 
-- ✅ **Route exists:** `POST /api/actions/execute`
+- ✅ **Route exists:** `POST /api/actions/find-data`
 - ✅ **Service exists:** `findActionData` in `findActionData.service.ts`
+- ✅ **Purpose:** Enriches action data (finds paths, selectors) - does NOT execute
 - ✅ **Documented in Swagger:** Under "External Services" tag
-- ✅ **Tested in:** `test-api.sh` (would need to add execution test)
+- ✅ **Controller renamed:** `executeActionForUsersHandler` → `findActionDataHandler`
+- ✅ **Route renamed:** `/execute` → `/find-data` (clearer intent)
 - ✅ **File renamed:** `findDataFromAction` → `findActionData` (clearer name)

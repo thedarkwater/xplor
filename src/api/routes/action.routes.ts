@@ -45,9 +45,10 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
 
 /**
  * @swagger
- * /api/actions/execute:
+ * /api/actions/find-data:
  *   post:
- *     summary: Execute an action for multiple users
+ *     summary: Find and enrich action data (discover paths, selectors, code)
+ *     description: Discovers action metadata like actionURL and CSS selectors needed to execute an action. Does NOT execute the action itself.
  *     tags: [External Services]
  *     requestBody:
  *       required: true
@@ -63,17 +64,20 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *               actionName:
  *                 type: string
  *                 example: like
+ *                 description: Name of the action to find data for
  *               userIds:
  *                 type: array
  *                 items:
  *                   type: string
  *                 example: ["user-id-1", "user-id-2"]
+ *                 description: GoLogin profile IDs to use for discovery
  *               websiteURL:
  *                 type: string
  *                 example: https://twitter.com
+ *                 description: Target website URL
  *     responses:
  *       200:
- *         description: Action execution results
+ *         description: Action data discovered and saved to database
  *         content:
  *           application/json:
  *             schema:
@@ -87,6 +91,13 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *                     type: boolean
  *                   data:
  *                     type: object
+ *                     properties:
+ *                       actionURL:
+ *                         type: string
+ *                         description: URL/path to the action
+ *                       code:
+ *                         type: string
+ *                         description: CSS selector or code to execute action
  *                   error:
  *                     type: string
  *       400:
@@ -96,7 +107,7 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post('/execute', actionController.executeActionForUsersHandler);
+router.post('/find-data', actionController.findActionDataHandler);
 
 /**
  * @swagger

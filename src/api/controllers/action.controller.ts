@@ -87,7 +87,7 @@ export async function generateActionsFromWebsiteHandler(req: Request, res: Respo
   }
 }
 
-export async function executeActionForUsersHandler(req: Request, res: Response) {
+export async function findActionDataHandler(req: Request, res: Response) {
   try {
     const { actionName, userIds, websiteURL } = req.body;
     

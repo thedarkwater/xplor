@@ -146,8 +146,8 @@ curl -X POST http://localhost:3000/api/actions/generate \
   -H "Content-Type: application/json" \
   -d '{"websiteURL": "https://instagram.com"}'
 
-# Execute action for users
-curl -X POST http://localhost:3000/api/actions/execute \
+# Find action data (discover paths & selectors to execute action later)
+curl -X POST http://localhost:3000/api/actions/find-data \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
