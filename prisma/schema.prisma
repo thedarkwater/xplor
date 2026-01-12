@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URL")
+}
+
+model Action {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  websiteURL  String
+  actionName  String
+  actionURL   String
+  code        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([websiteURL, actionName])
+  @@map("actions")
+}
