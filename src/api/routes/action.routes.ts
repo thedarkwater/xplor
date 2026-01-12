@@ -45,10 +45,10 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
 
 /**
  * @swagger
- * /api/actions/find-data:
+ * /api/actions/find-url:
  *   post:
- *     summary: Find and enrich action data (discover paths, selectors, code)
- *     description: Discovers action metadata like actionURL and CSS selectors needed to execute an action. Does NOT execute the action itself.
+ *     summary: Find action URL (Step 1 of 2)
+ *     description: Discovers the URL/path for an action. Saves to database with actionURL but empty code.
  *     tags: [External Services]
  *     requestBody:
  *       required: true
@@ -64,20 +64,17 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *               actionName:
  *                 type: string
  *                 example: like
- *                 description: Name of the action to find data for
  *               userIds:
  *                 type: array
  *                 items:
  *                   type: string
  *                 example: ["user-id-1", "user-id-2"]
- *                 description: GoLogin profile IDs to use for discovery
  *               websiteURL:
  *                 type: string
  *                 example: https://twitter.com
- *                 description: Target website URL
  *     responses:
  *       200:
- *         description: Action data discovered and saved to database
+ *         description: Action URL found and saved
  *         content:
  *           application/json:
  *             schema:
@@ -89,25 +86,49 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *                     type: string
  *                   success:
  *                     type: boolean
+ *                   actionId:
+ *                     type: string
  *                   data:
  *                     type: object
- *                     properties:
- *                       actionURL:
- *                         type: string
- *                         description: URL/path to the action
- *                       code:
- *                         type: string
- *                         description: CSS selector or code to execute action
- *                   error:
- *                     type: string
  *       400:
  *         description: Invalid input
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
  */
-router.post('/find-data', actionController.findActionDataHandler);
+router.post('/find-url', actionController.findActionURLHandler);
+
+/**
+ * @swagger
+ * /api/actions/generate-code:
+ *   post:
+ *     summary: Generate Playwright code (Step 2 of 2)
+ *     description: Generates Playwright code for an action that already has an actionURL. Updates the code field in database.
+ *     tags: [External Services]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - actionId
+ *               - userIds
+ *             properties:
+ *               actionId:
+ *                 type: string
+ *                 example: 507f1f77bcf86cd799439011
+ *               userIds:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["user-id-1"]
+ *     responses:
+ *       200:
+ *         description: Playwright code generated and saved
+ *       400:
+ *         description: Action does not have actionURL
+ *       404:
+ *         description: Action not found
+ */
+router.post('/generate-code', actionController.generatePlaywrightCodeHandler);
 
 /**
  * @swagger

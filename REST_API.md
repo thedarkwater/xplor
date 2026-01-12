@@ -67,22 +67,20 @@ Generates available actions for a website using external AI API.
 
 ---
 
-### Find Action Data (Discover Paths & Selectors)
+### Find Action URL (Step 1 of 2)
 
 ```http
-POST /api/actions/find-data
+POST /api/actions/find-url
 ```
 
-Discovers and enriches action data by finding the actionURL and CSS selectors needed to execute an action. 
-Uses browser automation to analyze the website and saves the discovered data to the database.
-
-**Important:** This does NOT execute the action - it only discovers the technical details needed to execute it later.
+Discovers the URL/path for an action using browser automation.
+Saves to database with actionURL but leaves code empty for next step.
 
 **Request Body:**
 ```json
 {
   "actionName": "like",
-  "userIds": ["user-id-1", "user-id-2"],
+  "userIds": ["user-id-1"],
   "websiteURL": "https://twitter.com"
 }
 ```
@@ -93,16 +91,54 @@ Uses browser automation to analyze the website and saves the discovered data to 
   {
     "userId": "user-id-1",
     "success": true,
+    "actionId": "507f1f77bcf86cd799439011",
     "data": {
-      "actionURL": "https://twitter.com/like",
-      "code": "button[data-testid='like']"
+      "actionURL": "https://twitter.com/like"
     }
-  },
+  }
+]
+```
+
+**What it does:**
+1. Opens browser with GoLogin profile
+2. Navigates to the website
+3. Finds the URL/path for the action
+4. **Saves to MongoDB** with actionURL, code = ""
+5. Returns actionId for Step 2
+
+**Response (400 Bad Request):**
+```json
+{
+  "error": "actionName, userIds (array), and websiteURL are required"
+}
+```
+
+---
+
+### Generate Playwright Code (Step 2 of 2)
+
+```http
+POST /api/actions/generate-code
+```
+
+Generates Playwright code/selector for an action that already has an actionURL.
+Updates the code field in database.
+
+**Request Body:**
+```json
+{
+  "actionId": "507f1f77bcf86cd799439011",
+  "userIds": ["user-id-1"]
+}
+```
+
+**Response (200 OK):**
+```json
+[
   {
-    "userId": "user-id-2",
+    "userId": "user-id-1",
     "success": true,
     "data": {
-      "actionURL": "https://twitter.com/like",
       "code": "button[data-testid='like']"
     }
   }
@@ -110,17 +146,24 @@ Uses browser automation to analyze the website and saves the discovered data to 
 ```
 
 **What it does:**
-1. For each user profile (GoLogin ID)
-2. Opens browser and navigates to the website
-3. Finds the path/URL for the action
-4. Discovers the CSS selector or code to trigger the action
-5. Saves the discovered data (actionURL, code) to MongoDB
-6. Returns the enriched data for all users
+1. Fetches action from database by ID
+2. **Validates actionURL exists** (errors if missing)
+3. Opens browser and navigates to actionURL
+4. Generates Playwright code to execute the action
+5. **Updates MongoDB** with the generated code
+6. Returns the code
 
 **Response (400 Bad Request):**
 ```json
 {
-  "error": "actionName, userIds (array), and websiteURL are required"
+  "error": "Action 507f1f77bcf86cd799439011 does not have an actionURL. Please run findActionURL first."
+}
+```
+
+**Response (404 Not Found):**
+```json
+{
+  "error": "Action with id 507f1f77bcf86cd799439011 not found"
 }
 ```
 
@@ -428,15 +471,26 @@ curl -X POST http://localhost:3000/api/actions/generate \
   }'
 ```
 
-#### Find Action Data
+#### Find Action URL (Step 1)
 
 ```bash
-curl -X POST http://localhost:3000/api/actions/find-data \
+curl -X POST http://localhost:3000/api/actions/find-url \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
-    "userIds": ["user-id-1", "user-id-2"],
+    "userIds": ["user-id-1"],
     "websiteURL": "https://twitter.com"
+  }'
+```
+
+#### Generate Playwright Code (Step 2)
+
+```bash
+curl -X POST http://localhost:3000/api/actions/generate-code \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["user-id-1"]
   }'
 ```
 
@@ -540,11 +594,16 @@ pip install httpie
 http POST :3000/api/actions/generate \
   websiteURL=https://instagram.com
 
-# Find action data (discover paths & selectors)
-http POST :3000/api/actions/find-data \
+# Find action URL (Step 1)
+http POST :3000/api/actions/find-url \
   actionName=like \
-  userIds:='["user1", "user2"]' \
+  userIds:='["user1"]' \
   websiteURL=https://twitter.com
+
+# Generate Playwright code (Step 2)
+http POST :3000/api/actions/generate-code \
+  actionId=507f1f77bcf86cd799439011 \
+  userIds:='["user1"]'
 
 # Execute action
 http POST :3000/api/actions/execute \
@@ -572,7 +631,8 @@ http :3000/api/actions/search/twitter
 | Method | Endpoint | Description | Tag |
 |--------|----------|-------------|-----|
 | POST | `/api/actions/generate` | Generate actions from website (AI) | External Services |
-| POST | `/api/actions/find-data` | Find action data (paths, selectors) | External Services |
+| POST | `/api/actions/find-url` | Find action URL (Step 1 of 2) | External Services |
+| POST | `/api/actions/generate-code` | Generate Playwright code (Step 2 of 2) | External Services |
 | POST | `/api/actions/execute` | Execute action for users | Action Execution |
 | POST | `/api/actions` | Create new action | Actions |
 | GET | `/api/actions` | Get all actions | Actions |

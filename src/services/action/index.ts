@@ -1,5 +1,6 @@
 export { getWebsiteActions } from './findActionsFromWebsite.service.js';
-export { findActionData } from './findActionData.service.js';
+export { findActionURL } from './findActionURL.service.js';
+export { generatePlaywrightCode } from './generatePlaywrightCode.service.js';
 export { executeAction } from './executeAction.service.js';
 export {
   createAction,

@@ -30,19 +30,19 @@ POST /api/actions/generate
 
 ---
 
-### Find Action Data
+### Find Action URL (Step 1)
 
 ```http
-POST /api/actions/find-data
+POST /api/actions/find-url
 ```
 
-**Description:** Discovers action metadata (paths, CSS selectors) needed to execute an action. Does NOT execute the action.
+**Description:** Discovers the URL/path for an action
 
 **Request:**
 ```json
 {
   "actionName": "like",
-  "userIds": ["user-id-1", "user-id-2"],
+  "userIds": ["user-id-1"],
   "websiteURL": "https://twitter.com"
 }
 ```
@@ -53,8 +53,45 @@ POST /api/actions/find-data
   {
     "userId": "user-id-1",
     "success": true,
+    "actionId": "507f1f77bcf86cd799439011",
     "data": {
-      "actionURL": "https://twitter.com/like",
+      "actionURL": "https://twitter.com/like"
+    }
+  }
+]
+```
+
+**What it does:**
+- Opens browser and navigates to website
+- Finds the URL/path for the action
+- Saves to MongoDB with actionURL, code = ""
+- Returns actionId for Step 2
+
+---
+
+### Generate Playwright Code (Step 2)
+
+```http
+POST /api/actions/generate-code
+```
+
+**Description:** Generates Playwright code for an action (requires actionURL from Step 1)
+
+**Request:**
+```json
+{
+  "actionId": "507f1f77bcf86cd799439011",
+  "userIds": ["user-id-1"]
+}
+```
+
+**Response:**
+```json
+[
+  {
+    "userId": "user-id-1",
+    "success": true,
+    "data": {
       "code": "button[data-testid='like']"
     }
   }
@@ -62,10 +99,10 @@ POST /api/actions/find-data
 ```
 
 **What it does:**
-- Uses browser automation to analyze the website
-- Finds the URL/path for the action
-- Discovers CSS selectors or code to trigger the action
-- Saves discovered data to MongoDB for later use
+- Fetches action from DB (must have actionURL)
+- Generates Playwright code/selector
+- Updates MongoDB with the code
+- Errors if actionURL is missing
 
 ---
 
@@ -218,16 +255,17 @@ Interactive Swagger UI for testing all endpoints
 
 | Category | Endpoints | Description |
 |----------|-----------|-------------|
-| **External Services** | 2 | AI generation & action data discovery |
+| **External Services** | 3 | AI generation + 2-step action discovery |
 | **Action Execution** | 1 | Execute actions with Playwright |
 | **CRUD Operations** | 7 | Database operations |
 | **System** | 2 | Health & docs |
-| **Total** | **12** | Complete REST API |
+| **Total** | **13** | Complete REST API |
 
 **Complete workflow available:**
 1. Discover actions (AI)
-2. Find action data (browser automation)
-3. Execute actions (Playwright automation)
+2. Find action URL (browser automation - Step 1)
+3. Generate Playwright code (browser automation - Step 2)
+4. Execute actions (Playwright automation)
 
 ---
 

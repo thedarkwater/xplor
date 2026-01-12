@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import * as actionService from '../../services/action/action.service.js';
 import { getWebsiteActions } from '../../services/action/findActionsFromWebsite.service.js';
-import { findActionData } from '../../services/action/findActionData.service.js';
+import { findActionURL } from '../../services/action/findActionURL.service.js';
+import { generatePlaywrightCode } from '../../services/action/generatePlaywrightCode.service.js';
 import { executeAction } from '../../services/action/executeAction.service.js';
 
 export async function createActionHandler(req: Request, res: Response) {
@@ -88,7 +89,7 @@ export async function generateActionsFromWebsiteHandler(req: Request, res: Respo
   }
 }
 
-export async function findActionDataHandler(req: Request, res: Response) {
+export async function findActionURLHandler(req: Request, res: Response) {
   try {
     const { actionName, userIds, websiteURL } = req.body;
     
@@ -104,10 +105,35 @@ export async function findActionDataHandler(req: Request, res: Response) {
       return;
     }
 
-    const results = await findActionData(actionName, userIds, websiteURL);
+    const results = await findActionURL(actionName, userIds, websiteURL);
     res.json(results);
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+}
+
+export async function generatePlaywrightCodeHandler(req: Request, res: Response) {
+  try {
+    const { actionId, userIds } = req.body;
+    
+    if (!actionId || !userIds) {
+      res.status(400).json({ 
+        error: 'actionId and userIds (array) are required' 
+      });
+      return;
+    }
+
+    if (!Array.isArray(userIds)) {
+      res.status(400).json({ error: 'userIds must be an array' });
+      return;
+    }
+
+    const results = await generatePlaywrightCode(actionId, userIds);
+    res.json(results);
+  } catch (error) {
+    const status = error instanceof Error && error.message.includes('not found') ? 404 : 
+                   error instanceof Error && error.message.includes('does not have') ? 400 : 500;
+    res.status(status).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
 }
 

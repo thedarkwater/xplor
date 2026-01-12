@@ -150,16 +150,25 @@ curl -X POST http://localhost:3000/api/actions/generate \
   -H "Content-Type: application/json" \
   -d '{"websiteURL": "https://instagram.com"}'
 
-# Find action data (discover paths & selectors)
-curl -X POST http://localhost:3000/api/actions/find-data \
+# Step 1: Find action URL
+curl -X POST http://localhost:3000/api/actions/find-url \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
-    "userIds": ["user1", "user2"],
+    "userIds": ["user1"],
     "websiteURL": "https://twitter.com"
   }'
+# Returns actionId
 
-# Execute action for users
+# Step 2: Generate Playwright code
+curl -X POST http://localhost:3000/api/actions/generate-code \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["user1"]
+  }'
+
+# Step 3: Execute action
 curl -X POST http://localhost:3000/api/actions/execute \
   -H "Content-Type: application/json" \
   -d '{

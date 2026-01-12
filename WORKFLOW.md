@@ -33,19 +33,21 @@ curl -X POST http://localhost:3000/api/actions/generate \
 
 ---
 
-### Phase 2: Enrich Action Data (Browser Automation)
+### Phase 2: Enrich Action Data (Browser Automation) - 2 Steps
 
-**Endpoint:** `POST /api/actions/find-data`
+#### Step 2.1: Find Action URL
 
-**Purpose:** Discover the technical details needed to execute an action (paths, selectors)
+**Endpoint:** `POST /api/actions/find-url`
+
+**Purpose:** Discover the URL/path for the action
 
 **Example:**
 ```bash
-curl -X POST http://localhost:3000/api/actions/find-data \
+curl -X POST http://localhost:3000/api/actions/find-url \
   -H "Content-Type: application/json" \
   -d '{
     "actionName": "like",
-    "userIds": ["gologin-profile-1", "gologin-profile-2"],
+    "userIds": ["gologin-profile-1"],
     "websiteURL": "https://instagram.com"
   }'
 ```
@@ -56,17 +58,9 @@ curl -X POST http://localhost:3000/api/actions/find-data \
   {
     "userId": "gologin-profile-1",
     "success": true,
+    "actionId": "507f1f77bcf86cd799439011",
     "data": {
-      "actionURL": "https://instagram.com/p/ABC123/liked_by/",
-      "code": "button[aria-label='Like']"
-    }
-  },
-  {
-    "userId": "gologin-profile-2",
-    "success": true,
-    "data": {
-      "actionURL": "https://instagram.com/p/ABC123/liked_by/",
-      "code": "button[aria-label='Like']"
+      "actionURL": "https://instagram.com/p/ABC123/liked_by/"
     }
   }
 ]
@@ -76,11 +70,48 @@ curl -X POST http://localhost:3000/api/actions/find-data \
 1. Opens browser with GoLogin profile
 2. Navigates to the website
 3. Finds the path/URL for the action
-4. Discovers CSS selector or code to trigger it
-5. **Saves to database** (MongoDB)
-6. Returns enriched data
+4. **Saves to database** with actionURL but empty code
+5. Returns actionId for next step
 
-**Important:** This does NOT execute the action - it only discovers how to execute it.
+---
+
+#### Step 2.2: Generate Playwright Code
+
+**Endpoint:** `POST /api/actions/generate-code`
+
+**Purpose:** Generate the Playwright code to execute the action
+
+**Example:**
+```bash
+curl -X POST http://localhost:3000/api/actions/generate-code \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["gologin-profile-1"]
+  }'
+```
+
+**Response:**
+```json
+[
+  {
+    "userId": "gologin-profile-1",
+    "success": true,
+    "data": {
+      "code": "button[aria-label='Like']"
+    }
+  }
+]
+```
+
+**What it does:**
+1. Fetches action from database (must have actionURL)
+2. Opens browser with GoLogin profile
+3. Generates Playwright code/selector for the action
+4. **Updates database** with the code
+5. Returns the generated code
+
+**Important:** Requires actionURL from Step 2.1. Will error if actionURL is missing.
 
 ---
 

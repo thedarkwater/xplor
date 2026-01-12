@@ -7,43 +7,43 @@ interface BrowserConfig {
   headless: boolean;
 }
 
-interface ActionRequest {
+interface FindURLRequest {
   prompt: string;
   browser: BrowserConfig;
   save_playwright_trace: boolean;
 }
 
-interface ActionResponseData {
+interface FindURLResponseData {
   actionURL?: string;
-  code?: string;
   [key: string]: unknown;
 }
 
-interface ActionResult {
+interface FindURLResult {
   userId: string;
   success: boolean;
-  data?: ActionResponseData;
+  actionId?: string;
+  data?: FindURLResponseData;
   error?: string;
 }
 
-export async function findActionData(
+export async function findActionURL(
   actionName: string,
   userArray: string[],
   websiteURL: string
-): Promise<ActionResult[]> {
+): Promise<FindURLResult[]> {
   const darkwaterURL = ENV.DARKWATER_URL;
-  const results: ActionResult[] = [];
+  const results: FindURLResult[] = [];
 
   for (const userId of userArray) {
     try {
-      const requestBody: ActionRequest = {
+      const requestBody: FindURLRequest = {
         prompt: `va sur ${websiteURL}, trouves le lien permettant de faire l'action "${actionName}"`,
         browser: {
           provider: 'gologin',
           profilId: userId,
           headless: false,
         },
-        save_playwright_trace: true,
+        save_playwright_trace: false,
       };
 
       const response = await fetch(`${darkwaterURL}/action`, {
@@ -54,23 +54,28 @@ export async function findActionData(
         body: JSON.stringify(requestBody),
       });
 
-      const data = await response.json() as ActionResponseData;
+      const data = await response.json() as FindURLResponseData;
 
-      if (response.ok && data) {
-        await prisma.action.create({
+      let actionId: string | undefined;
+
+      if (response.ok && data.actionURL) {
+        // Save to database with actionURL but empty code
+        const action = await prisma.action.create({
           data: {
             websiteURL,
             actionName,
-            actionURL: data.actionURL || '',
-            code: data.code || '',
+            actionURL: data.actionURL,
+            code: '', // Will be filled later by generatePlaywrightCode
           },
         });
+        actionId = action.id;
       }
 
       results.push({
         userId,
         success: response.ok,
-        data: data as ActionResponseData,
+        actionId,
+        data,
       });
     } catch (error) {
       results.push({
@@ -83,4 +88,3 @@ export async function findActionData(
 
   return results;
 }
-
