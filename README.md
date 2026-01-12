@@ -11,6 +11,7 @@ Scalable TypeScript project for website action automation with Prisma ORM and Mo
 - ✅ **Clean architecture** with separation of concerns
 - ✅ **Type-safe** database operations
 - ✅ **Environment configuration** management
+- ✅ **Complete CRUD** operations for actions
 
 ## Quick Start
 
@@ -80,13 +81,17 @@ src/
 │   ├── db.ts           # Prisma client & connection
 │   └── env.ts          # Environment variables
 ├── services/           # Business logic
-│   ├── websiteActions.service.ts
-│   └── actionData.service.ts
+│   └── action/         # Action service
+│       ├── action.service.ts              # CRUD operations
+│       ├── findActionsFromWebsite.service.ts
+│       ├── findDataFromAction.service.ts
+│       └── index.ts
 ├── examples/           # Usage examples
 │   └── usage.ts
 ├── __tests__/          # Test suites
-│   ├── websiteActions.test.ts
-│   └── actionData.test.ts
+│   ├── action.service.test.ts
+│   ├── actionData.test.ts
+│   └── websiteActions.test.ts
 └── index.ts            # Public API exports
 ```
 
@@ -108,31 +113,69 @@ model Action {
 
 ## API Usage
 
+### CRUD Operations
+
 ```typescript
 import { 
   connectDB,
-  getWebsiteActions,
-  findActionData,
-  getActionByWebsiteAndName
+  createAction,
+  getActionById,
+  getAllActions,
+  getActionsByWebsite,
+  getActionByWebsiteAndName,
+  updateAction,
+  deleteAction,
+  countActionsByWebsite,
+  searchActions
 } from 'xplor';
 
 // Connect to database
 await connectDB();
 
-// Get available actions for a website
+// Create
+const action = await createAction({
+  websiteURL: 'https://twitter.com',
+  actionName: 'like',
+  actionURL: 'https://twitter.com/like',
+  code: 'button[data-testid="like"]'
+});
+
+// Read
+const actionById = await getActionById(action.id);
+const allActions = await getAllActions();
+const twitterActions = await getActionsByWebsite('https://twitter.com');
+const likeAction = await getActionByWebsiteAndName('https://twitter.com', 'like');
+
+// Update
+const updated = await updateAction(action.id, {
+  code: 'button[aria-label="Like"]'
+});
+
+// Delete
+await deleteAction(action.id);
+
+// Utilities
+const count = await countActionsByWebsite('https://twitter.com');
+const results = await searchActions('like');
+```
+
+### External Services
+
+```typescript
+import { getWebsiteActions, findActionData } from 'xplor';
+
+// Get actions from external API
 const actions = await getWebsiteActions('https://twitter.com');
 
 // Find action data for users
 const results = await findActionData('like', ['user1', 'user2'], 'https://twitter.com');
-
-// Get saved action from database
-const action = await getActionByWebsiteAndName('https://twitter.com', 'like');
 ```
 
 ## Testing
 
 Tests are written with Vitest and include:
-- ✅ Unit tests for all services
+- ✅ CRUD operation tests
+- ✅ External service tests
 - ✅ Mocked external dependencies
 - ✅ Type-safe mocks
 
@@ -144,7 +187,7 @@ npm test
 npm test -- --coverage
 
 # Run specific test file
-npm test actionData.test.ts
+npm test action.service.test.ts
 ```
 
 ## Production Deployment

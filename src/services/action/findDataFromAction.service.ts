@@ -84,25 +84,3 @@ export async function findActionData(
   return results;
 }
 
-export async function getActionByWebsiteAndName(websiteURL: string, actionName: string) {
-  return prisma.action.findFirst({
-    where: {
-      websiteURL,
-      actionName,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
-}
-
-export async function getAllActionsByWebsite(websiteURL: string) {
-  return prisma.action.findMany({
-    where: {
-      websiteURL,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
-}

@@ -1,7 +1,16 @@
 export {
   getWebsiteActions,
   findActionData,
+  createAction,
+  getActionById,
+  getAllActions,
+  getActionsByWebsite,
   getActionByWebsiteAndName,
-  getAllActionsByWebsite,
+  updateAction,
+  deleteAction,
+  deleteActionsByWebsite,
+  countActionsByWebsite,
+  searchActions,
 } from './services/action/index.js';
+export type { CreateActionInput, UpdateActionInput } from './services/action/index.js';
 export { connectDB, disconnectDB, prisma } from './config/db.js';
