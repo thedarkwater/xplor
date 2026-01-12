@@ -1,7 +1,7 @@
-export { getWebsiteActions } from './services/action/findActionsFromWebsite.service.js';
-export { 
-  findActionData, 
+export {
+  getWebsiteActions,
+  findActionData,
   getActionByWebsiteAndName,
-  getAllActionsByWebsite 
-} from './services/action/findDataFromAction.service.js';
+  getAllActionsByWebsite,
+} from './services/action/index.js';
 export { connectDB, disconnectDB, prisma } from './config/db.js';
