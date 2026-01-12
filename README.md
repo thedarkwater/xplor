@@ -1,11 +1,13 @@
 # Xplor
 
-Scalable TypeScript project for website action automation with Prisma ORM and MongoDB.
+Scalable TypeScript project for website action automation with Prisma ORM, MongoDB, and REST API.
 
 ## Features
 
 - ✅ **TypeScript** with strict mode
 - ✅ **Prisma ORM** with MongoDB
+- ✅ **REST API** with Express
+- ✅ **Swagger/OpenAPI** documentation
 - ✅ **Vitest** for comprehensive testing
 - ✅ **Docker** support for easy deployment
 - ✅ **Clean architecture** with separation of concerns
@@ -31,9 +33,14 @@ npm run prisma:generate
 # Run tests
 npm test
 
-# Start development
+# Start development server
 npm run dev
 ```
+
+The API will be available at:
+- **API**: http://localhost:3000
+- **Swagger UI**: http://localhost:3000/api-docs
+- **Health Check**: http://localhost:3000/health
 
 ### Docker
 
@@ -71,28 +78,37 @@ MONGODB_URL=mongodb://localhost:27017/xplor
 GENERATOR_URL=http://195.154.212.182:7001
 BASE_URL=http://localhost:8002
 NODE_ENV=development
+PORT=3000
 ```
 
 ## Architecture
 
 ```
 src/
-├── config/              # Configuration & Database
-│   ├── db.ts           # Prisma client & connection
-│   └── env.ts          # Environment variables
-├── services/           # Business logic
-│   └── action/         # Action service
+├── api/                # REST API layer
+│   ├── controllers/    # Request handlers
+│   │   └── action.controller.ts
+│   └── routes/         # Express routes
+│       └── action.routes.ts
+├── config/             # Configuration & Database
+│   ├── db.ts          # Prisma client & connection
+│   ├── env.ts         # Environment variables
+│   └── swagger.ts     # Swagger/OpenAPI config
+├── services/          # Business logic
+│   └── action/        # Action service
 │       ├── action.service.ts              # CRUD operations
 │       ├── findActionsFromWebsite.service.ts
 │       ├── findDataFromAction.service.ts
 │       └── index.ts
-├── examples/           # Usage examples
+├── examples/          # Usage examples
 │   └── usage.ts
-├── __tests__/          # Test suites
+├── __tests__/         # Test suites
 │   ├── action.service.test.ts
 │   ├── actionData.test.ts
 │   └── websiteActions.test.ts
-└── index.ts            # Public API exports
+├── app.ts             # Express app configuration
+├── server.ts          # Server entry point
+└── index.ts           # Public SDK exports
 ```
 
 ## Database Schema
@@ -113,7 +129,40 @@ model Action {
 
 ## API Usage
 
-### CRUD Operations
+### REST API
+
+The project includes a complete REST API with Swagger documentation.
+
+See [REST_API.md](./REST_API.md) for detailed endpoint documentation.
+
+**Quick Example:**
+
+```bash
+# Start the server
+npm run dev
+
+# Create an action
+curl -X POST http://localhost:3000/api/actions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "websiteURL": "https://twitter.com",
+    "actionName": "like",
+    "actionURL": "https://twitter.com/like",
+    "code": "button[data-testid=\"like\"]"
+  }'
+
+# Get all actions
+curl http://localhost:3000/api/actions
+
+# View Swagger docs
+open http://localhost:3000/api-docs
+```
+
+### SDK / Programmatic Usage
+
+You can also use the SDK directly in your TypeScript/JavaScript code:
+
+#### CRUD Operations
 
 ```typescript
 import { 

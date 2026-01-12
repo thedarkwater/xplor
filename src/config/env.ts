@@ -7,4 +7,5 @@ export const ENV = {
   GENERATOR_URL: process.env.GENERATOR_URL || '',
   BASE_URL: process.env.BASE_URL || '',
   NODE_ENV: process.env.NODE_ENV || 'development',
+  PORT: parseInt(process.env.PORT || '3000', 10),
 } as const;
