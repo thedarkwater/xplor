@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import * as actionService from '../../services/action/action.service.js';
+import { getWebsiteActions } from '../../services/action/findActionsFromWebsite.service.js';
+import { findActionData } from '../../services/action/findDataFromAction.service.js';
 
 export async function createActionHandler(req: Request, res: Response) {
   try {
@@ -64,6 +66,45 @@ export async function searchActionsHandler(req: Request, res: Response) {
   try {
     const actions = await actionService.searchActions(req.params.term as string);
     res.json(actions);
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+}
+
+export async function generateActionsFromWebsiteHandler(req: Request, res: Response) {
+  try {
+    const { websiteURL } = req.body;
+    
+    if (!websiteURL) {
+      res.status(400).json({ error: 'websiteURL is required' });
+      return;
+    }
+
+    const actions = await getWebsiteActions(websiteURL);
+    res.json(actions);
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+}
+
+export async function executeActionForUsersHandler(req: Request, res: Response) {
+  try {
+    const { actionName, userIds, websiteURL } = req.body;
+    
+    if (!actionName || !userIds || !websiteURL) {
+      res.status(400).json({ 
+        error: 'actionName, userIds (array), and websiteURL are required' 
+      });
+      return;
+    }
+
+    if (!Array.isArray(userIds)) {
+      res.status(400).json({ error: 'userIds must be an array' });
+      return;
+    }
+
+    const results = await findActionData(actionName, userIds, websiteURL);
+    res.json(results);
   } catch (error) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }

@@ -5,6 +5,101 @@ const router = Router();
 
 /**
  * @swagger
+ * /api/actions/generate:
+ *   post:
+ *     summary: Generate actions from a website using external API
+ *     tags: [External Services]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - websiteURL
+ *             properties:
+ *               websiteURL:
+ *                 type: string
+ *                 example: https://instagram.com
+ *     responses:
+ *       200:
+ *         description: Actions generated successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *       400:
+ *         description: Missing websiteURL
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: External API error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/generate', actionController.generateActionsFromWebsiteHandler);
+
+/**
+ * @swagger
+ * /api/actions/execute:
+ *   post:
+ *     summary: Execute an action for multiple users
+ *     tags: [External Services]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - actionName
+ *               - userIds
+ *               - websiteURL
+ *             properties:
+ *               actionName:
+ *                 type: string
+ *                 example: like
+ *               userIds:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["user-id-1", "user-id-2"]
+ *               websiteURL:
+ *                 type: string
+ *                 example: https://twitter.com
+ *     responses:
+ *       200:
+ *         description: Action execution results
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   userId:
+ *                     type: string
+ *                   success:
+ *                     type: boolean
+ *                   data:
+ *                     type: object
+ *                   error:
+ *                     type: string
+ *       400:
+ *         description: Invalid input
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/execute', actionController.executeActionForUsersHandler);
+
+/**
+ * @swagger
  * /api/actions:
  *   post:
  *     summary: Create a new action

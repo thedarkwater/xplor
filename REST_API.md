@@ -34,6 +34,89 @@ GET /health
 
 ---
 
+## External Services
+
+### Generate Actions from Website
+
+```http
+POST /api/actions/generate
+```
+
+Generates available actions for a website using external AI API.
+
+**Request Body:**
+```json
+{
+  "websiteURL": "https://instagram.com"
+}
+```
+
+**Response (200 OK):**
+```json
+{
+  "actions": ["like", "comment", "follow", "share", "save"]
+}
+```
+
+**Response (400 Bad Request):**
+```json
+{
+  "error": "websiteURL is required"
+}
+```
+
+---
+
+### Execute Action for Users
+
+```http
+POST /api/actions/execute
+```
+
+Executes an action for multiple users using browser automation and saves results to database.
+
+**Request Body:**
+```json
+{
+  "actionName": "like",
+  "userIds": ["user-id-1", "user-id-2"],
+  "websiteURL": "https://twitter.com"
+}
+```
+
+**Response (200 OK):**
+```json
+[
+  {
+    "userId": "user-id-1",
+    "success": true,
+    "data": {
+      "actionURL": "https://twitter.com/like",
+      "code": "button[data-testid='like']"
+    }
+  },
+  {
+    "userId": "user-id-2",
+    "success": true,
+    "data": {
+      "actionURL": "https://twitter.com/like",
+      "code": "button[data-testid='like']"
+    }
+  }
+]
+```
+
+**Response (400 Bad Request):**
+```json
+{
+  "error": "actionName, userIds (array), and websiteURL are required"
+}
+```
+
+---
+
+## CRUD Operations
+
 ### Create Action
 
 ```http
@@ -262,7 +345,33 @@ GET /api/actions/search/twitter
 
 ## CURL Examples
 
-### Create Action
+### External Services
+
+#### Generate Actions from Website
+
+```bash
+curl -X POST http://localhost:3000/api/actions/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "websiteURL": "https://instagram.com"
+  }'
+```
+
+#### Execute Action for Users
+
+```bash
+curl -X POST http://localhost:3000/api/actions/execute \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionName": "like",
+    "userIds": ["user-id-1", "user-id-2"],
+    "websiteURL": "https://twitter.com"
+  }'
+```
+
+### CRUD Operations
+
+#### Create Action
 
 ```bash
 curl -X POST http://localhost:3000/api/actions \
@@ -309,6 +418,13 @@ curl -X DELETE http://localhost:3000/api/actions/507f1f77bcf86cd799439011
 curl http://localhost:3000/api/actions/search/twitter
 ```
 
+### Get Actions by Website
+
+```bash
+# URL encode the website URL
+curl http://localhost:3000/api/actions/website/https%3A%2F%2Ftwitter.com
+```
+
 ---
 
 ## Error Responses
@@ -338,6 +454,16 @@ brew install httpie  # macOS
 # or
 pip install httpie
 
+# Generate actions from website
+http POST :3000/api/actions/generate \
+  websiteURL=https://instagram.com
+
+# Execute action for users
+http POST :3000/api/actions/execute \
+  actionName=like \
+  userIds:='["user1", "user2"]' \
+  websiteURL=https://twitter.com
+
 # Create action
 http POST :3000/api/actions \
   websiteURL=https://twitter.com \
@@ -351,3 +477,21 @@ http :3000/api/actions
 # Search
 http :3000/api/actions/search/twitter
 ```
+
+---
+
+## Complete API Summary
+
+| Method | Endpoint | Description | Tag |
+|--------|----------|-------------|-----|
+| POST | `/api/actions/generate` | Generate actions from website (AI) | External Services |
+| POST | `/api/actions/execute` | Execute action for multiple users | External Services |
+| POST | `/api/actions` | Create new action | Actions |
+| GET | `/api/actions` | Get all actions | Actions |
+| GET | `/api/actions/:id` | Get action by ID | Actions |
+| GET | `/api/actions/website/:websiteURL` | Get actions by website | Actions |
+| PUT | `/api/actions/:id` | Update action | Actions |
+| DELETE | `/api/actions/:id` | Delete action | Actions |
+| GET | `/api/actions/search/:term` | Search actions | Actions |
+| GET | `/health` | Health check | System |
+| GET | `/api-docs` | Swagger UI | Documentation |

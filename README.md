@@ -141,7 +141,21 @@ See [REST_API.md](./REST_API.md) for detailed endpoint documentation.
 # Start the server
 npm run dev
 
-# Create an action
+# Generate actions from a website (AI)
+curl -X POST http://localhost:3000/api/actions/generate \
+  -H "Content-Type: application/json" \
+  -d '{"websiteURL": "https://instagram.com"}'
+
+# Execute action for users
+curl -X POST http://localhost:3000/api/actions/execute \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionName": "like",
+    "userIds": ["user1", "user2"],
+    "websiteURL": "https://twitter.com"
+  }'
+
+# Create an action manually
 curl -X POST http://localhost:3000/api/actions \
   -H "Content-Type: application/json" \
   -d '{

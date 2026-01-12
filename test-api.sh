@@ -14,8 +14,17 @@ echo "1. Health Check"
 curl -s "${API_URL}/health" | jq
 echo ""
 
+# Generate actions from website
+echo "2. Generate Actions from Website (AI)"
+curl -s -X POST "${API_URL}/api/actions/generate" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "websiteURL": "https://instagram.com"
+  }' | jq
+echo ""
+
 # Create action
-echo "2. Create Action"
+echo "3. Create Action"
 ACTION_ID=$(curl -s -X POST "${API_URL}/api/actions" \
   -H "Content-Type: application/json" \
   -d '{
@@ -28,17 +37,17 @@ echo "Created action with ID: $ACTION_ID"
 echo ""
 
 # Get all actions
-echo "3. Get All Actions"
+echo "4. Get All Actions"
 curl -s "${API_URL}/api/actions" | jq
 echo ""
 
 # Get action by ID
-echo "4. Get Action by ID: $ACTION_ID"
+echo "5. Get Action by ID: $ACTION_ID"
 curl -s "${API_URL}/api/actions/${ACTION_ID}" | jq
 echo ""
 
 # Update action
-echo "5. Update Action"
+echo "6. Update Action"
 curl -s -X PUT "${API_URL}/api/actions/${ACTION_ID}" \
   -H "Content-Type: application/json" \
   -d '{
@@ -47,14 +56,22 @@ curl -s -X PUT "${API_URL}/api/actions/${ACTION_ID}" \
 echo ""
 
 # Search actions
-echo "6. Search Actions (twitter)"
+echo "7. Search Actions (twitter)"
 curl -s "${API_URL}/api/actions/search/twitter" | jq
 echo ""
 
+# Get actions by website
+echo "8. Get Actions by Website"
+ENCODED_URL=$(echo "https://twitter.com" | jq -sRr @uri)
+curl -s "${API_URL}/api/actions/website/${ENCODED_URL}" | jq
+echo ""
+
 # Delete action
-echo "7. Delete Action"
+echo "9. Delete Action"
 curl -s -X DELETE "${API_URL}/api/actions/${ACTION_ID}" | jq
 echo ""
 
 echo "✅ All tests completed!"
-echo "📚 View Swagger docs: ${API_URL}/api-docs"
+echo ""
+echo "📚 Interactive docs: ${API_URL}/api-docs"
+echo "🔄 To test execution: POST ${API_URL}/api/actions/execute"
