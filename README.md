@@ -77,13 +77,15 @@ Create a `.env` file:
 ```env
 MONGODB_URL=mongodb://localhost:27017/xplor
 GENERATOR_URL=http://195.154.212.182:7001
+GENERATOR_USERNAME=admin
+GENERATOR_PASSWORD=L9mGnx17KG7jKjyKxATMKnRc8uwN9v
 DARKWATER_URL=http://localhost:8002
 NODE_ENV=development
 PORT=3000
 ```
 
 **API Endpoints:**
-- `GENERATOR_URL`: AI service for action discovery
+- `GENERATOR_URL`: AI service for action discovery (requires authentication)
 - `DARKWATER_URL`: Playwright automation service for action execution
 
 ## Architecture

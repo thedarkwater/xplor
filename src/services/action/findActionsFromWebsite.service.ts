@@ -17,6 +17,8 @@ interface GeneratorRequest {
 
 export async function getWebsiteActions(websiteURL: string) {
   const generatorURL = ENV.GENERATOR_URL;
+  const username = ENV.GENERATOR_USERNAME;
+  const password = ENV.GENERATOR_PASSWORD;
   
   const requestBody: GeneratorRequest = {
     prompts: [
@@ -31,10 +33,13 @@ export async function getWebsiteActions(websiteURL: string) {
     ],
   };
 
+  const authHeader = 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64');
+
   const response = await fetch(generatorURL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'Authorization': authHeader,
     },
     body: JSON.stringify(requestBody),
   });
