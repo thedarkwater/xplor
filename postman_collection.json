@@ -1,0 +1,247 @@
+{
+  "info": {
+    "name": "Xplor API",
+    "description": "Complete API for website action automation with Prisma ORM and MongoDB",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            },
+            "description": "Check if the API is running"
+          }
+        }
+      ]
+    },
+    {
+      "name": "External Services",
+      "item": [
+        {
+          "name": "Generate Actions (AI)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"websiteURL\": \"https://instagram.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/generate",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "generate"]
+            },
+            "description": "Discover available actions on a website using AI"
+          }
+        },
+        {
+          "name": "Find Action URL (Step 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actionName\": \"like\",\n  \"userIds\": [\"gologin-profile-1\"],\n  \"websiteURL\": \"https://twitter.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/find-url",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "find-url"]
+            },
+            "description": "Find the URL/path for an action. Saves to DB with actionURL, code empty."
+          }
+        },
+        {
+          "name": "Generate Playwright Code (Step 2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actionId\": \"507f1f77bcf86cd799439011\",\n  \"userIds\": [\"gologin-profile-1\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/generate-code",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "generate-code"]
+            },
+            "description": "Generate Playwright code for an action. Requires actionURL from Step 1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Action Execution",
+      "item": [
+        {
+          "name": "Execute Action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actionId\": \"507f1f77bcf86cd799439011\",\n  \"userIds\": [\"gologin-profile-1\", \"gologin-profile-2\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/execute",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "execute"]
+            },
+            "description": "Execute an action using Playwright automation"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CRUD Operations",
+      "item": [
+        {
+          "name": "Create Action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"websiteURL\": \"https://twitter.com\",\n  \"actionName\": \"like\",\n  \"actionURL\": \"https://twitter.com/like\",\n  \"code\": \"button[data-testid='like']\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions"]
+            },
+            "description": "Create a new action manually"
+          }
+        },
+        {
+          "name": "Get All Actions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions"]
+            },
+            "description": "Get all actions from database"
+          }
+        },
+        {
+          "name": "Get Action by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/507f1f77bcf86cd799439011",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "507f1f77bcf86cd799439011"]
+            },
+            "description": "Get a specific action by its MongoDB ObjectId"
+          }
+        },
+        {
+          "name": "Get Actions by Website",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/website/https%3A%2F%2Ftwitter.com",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "website", "https%3A%2F%2Ftwitter.com"]
+            },
+            "description": "Get all actions for a specific website (URL must be encoded)"
+          }
+        },
+        {
+          "name": "Update Action",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"button[aria-label='Like']\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/507f1f77bcf86cd799439011",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "507f1f77bcf86cd799439011"]
+            },
+            "description": "Update an existing action (all fields optional)"
+          }
+        },
+        {
+          "name": "Delete Action",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/507f1f77bcf86cd799439011",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "507f1f77bcf86cd799439011"]
+            },
+            "description": "Delete an action by ID"
+          }
+        },
+        {
+          "name": "Search Actions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/search/twitter",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "search", "twitter"]
+            },
+            "description": "Search actions by term (searches in websiteURL, actionName, actionURL)"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -40,6 +40,7 @@ npm run dev
 The API will be available at:
 - **API**: http://localhost:3000
 - **Swagger UI**: http://localhost:3000/api-docs
+- **Postman**: Import `postman_collection.json`
 - **Health Check**: http://localhost:3000/health
 
 ### Docker
@@ -255,8 +256,9 @@ const actions = await getWebsiteActions('https://twitter.com');
 const results = await findActionData('like', ['user1', 'user2'], 'https://twitter.com');
 ```
 
-## Testing
+## API Testing
 
+### Automated Tests (Vitest)
 Tests are written with Vitest and include:
 - ✅ CRUD operation tests
 - ✅ External service tests
@@ -272,6 +274,30 @@ npm test -- --coverage
 
 # Run specific test file
 npm test action.service.test.ts
+```
+
+### Manual API Testing
+
+#### Postman
+Import the collection for interactive testing:
+```bash
+# Import these files in Postman:
+- postman_collection.json    # All 13 endpoints
+- postman_environment.json   # Environment variables
+```
+
+See [POSTMAN.md](./POSTMAN.md) for detailed setup guide.
+
+#### Swagger UI
+Interactive API documentation:
+```
+http://localhost:3000/api-docs
+```
+
+#### Test Script
+Automated API testing:
+```bash
+./test-api.sh
 ```
 
 ## Production Deployment
