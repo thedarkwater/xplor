@@ -12,7 +12,7 @@ model Action {
   websiteURL  String
   actionName  String
   actionURL   String
-  code        String
+  code        Json
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

@@ -1,17 +1,18 @@
 import { prisma } from '../../config/db.js';
+import type { Prisma } from '@prisma/client';
 
 export interface CreateActionInput {
   websiteURL: string;
   actionName: string;
   actionURL: string;
-  code: string;
+  code: Prisma.InputJsonValue;
 }
 
 export interface UpdateActionInput {
   websiteURL?: string;
   actionName?: string;
   actionURL?: string;
-  code?: string;
+  code?: Prisma.InputJsonValue;
 }
 
 export async function createAction(data: CreateActionInput) {

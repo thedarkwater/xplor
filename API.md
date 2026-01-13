@@ -15,14 +15,14 @@ interface CreateActionInput {
   websiteURL: string;
   actionName: string;
   actionURL: string;
-  code: string;
+  code: string | object | array; // Can be simple string or complex JSON structure
 }
 
 interface UpdateActionInput {
   websiteURL?: string;
   actionName?: string;
   actionURL?: string;
-  code?: string;
+  code?: string | object | array; // Can be simple string or complex JSON structure
 }
 ```
 
@@ -38,17 +38,39 @@ Creates a new action in the database.
 - `data.websiteURL` - The target website URL
 - `data.actionName` - Name of the action (e.g., "like", "follow")
 - `data.actionURL` - URL to perform the action
-- `data.code` - CSS selector or code to execute the action
+- `data.code` - Playwright code (can be string, object, or array)
 
 **Returns:** `Promise<Action>`
 
-**Example:**
+**Example with simple string:**
 ```typescript
 const action = await createAction({
   websiteURL: 'https://twitter.com',
   actionName: 'like',
   actionURL: 'https://twitter.com/like',
   code: 'button[data-testid="like"]'
+});
+```
+
+**Example with complex JSON:**
+```typescript
+const action = await createAction({
+  websiteURL: 'https://tiktok.com',
+  actionName: 'like',
+  actionURL: 'https://tiktok.com',
+  code: [
+    {
+      click: { index: 580 },
+      interacted_element: {
+        node_name: "BUTTON",
+        attributes: { "aria-label": "Like" },
+        x_path: "html/body/div[1]/button"
+      }
+    },
+    {
+      done: { text: "Success", success: true }
+    }
+  ]
 });
 ```
 

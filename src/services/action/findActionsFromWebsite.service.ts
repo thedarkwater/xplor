@@ -27,6 +27,14 @@ export async function getWebsiteActions(websiteURL: string) {
           prompt: `quelles sont les actions qu'on peut faire sur facebook (par ex: liker, ajouter un amis, ajouter un groupe...). met dans un array d'action. Fais pareil avec ${websiteURL} et tiktok et renvoie un objet d'array en supprimant facebook`,
         },
         models: ['xai/grok-4'],
+        jsonKey: 'actionsList',
+        checkers: [],
+      },
+      {
+        input: {
+          prompt: `Pour chacune des <% actionsList %>, précises si il y a besoin de contenu supplementaire (par ex il y a besoin de texte pour un commentaire ou d'une image pour une publication) en transformant l'objet en array d'objet [{actionName: 'comment', extraContent: true, extraContentType: 'text'}]`,
+        },
+        models: ['xai/grok-4'],
         jsonKey: 'name',
         checkers: [],
       },

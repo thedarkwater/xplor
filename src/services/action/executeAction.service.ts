@@ -7,7 +7,7 @@ interface BrowserConfig {
 }
 
 interface ExecutePlaywrightRequest {
-  playwright_actions: string[];
+  playwright_actions: unknown[];
   browser: BrowserConfig;
   captcha_triggers: string[];
 }
@@ -39,8 +39,15 @@ export async function executeAction(
   // Execute for each user
   for (const userId of userIds) {
     try {
+      // Code can be string or JSON object/array
+      const playwrightActions = typeof action.code === 'string' 
+        ? [action.code] 
+        : Array.isArray(action.code) 
+          ? action.code 
+          : [action.code];
+
       const requestBody: ExecutePlaywrightRequest = {
-        playwright_actions: [action.code],
+        playwright_actions: playwrightActions,
         browser: {
           provider: 'gologin',
           profilId: userId,

@@ -237,13 +237,35 @@ Executes the action for multiple users using Playwright automation.
 POST /api/actions
 ```
 
-**Request Body:**
+**Request Body (Simple String Code):**
 ```json
 {
   "websiteURL": "https://twitter.com",
   "actionName": "like",
   "actionURL": "https://twitter.com/like",
   "code": "button[data-testid=\"like\"]"
+}
+```
+
+**Request Body (Complex JSON Code):**
+```json
+{
+  "websiteURL": "https://tiktok.com",
+  "actionName": "like",
+  "actionURL": "https://tiktok.com",
+  "code": [
+    {
+      "click": {"index": 580},
+      "interacted_element": {
+        "node_name": "BUTTON",
+        "attributes": {"aria-label": "Like"},
+        "x_path": "html/body/div[1]/button"
+      }
+    },
+    {
+      "done": {"text": "Success", "success": true}
+    }
+  ]
 }
 ```
 

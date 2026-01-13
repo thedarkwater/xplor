@@ -128,11 +128,15 @@ model Action {
   websiteURL  String
   actionName  String
   actionURL   String
-  code        String
+  code        Json     # Supports string, object, or array
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 ```
+
+**Note:** The `code` field accepts flexible JSON:
+- Simple string: `"button[data-testid='like']"`
+- Complex object/array with Playwright actions
 
 ## API Usage
 

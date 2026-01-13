@@ -144,7 +144,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"websiteURL\": \"https://twitter.com\",\n  \"actionName\": \"like\",\n  \"actionURL\": \"https://twitter.com/like\",\n  \"code\": \"button[data-testid='like']\"\n}"
+              "raw": "{\n  \"websiteURL\": \"https://twitter.com\",\n  \"actionName\": \"like\",\n  \"actionURL\": \"https://twitter.com/like\",\n  \"code\": \"button[data-testid='like']\"\n}\n\n// Alternative: Complex JSON code\n// {\n//   \"websiteURL\": \"https://tiktok.com\",\n//   \"actionName\": \"like\",\n//   \"actionURL\": \"https://tiktok.com\",\n//   \"code\": [\n//     {\n//       \"click\": {\"index\": 580},\n//       \"interacted_element\": {\n//         \"node_name\": \"BUTTON\",\n//         \"x_path\": \"html/body/div[1]/button\"\n//       }\n//     }\n//   ]\n// }"
             },
             "url": {
               "raw": "{{baseUrl}}/api/actions",

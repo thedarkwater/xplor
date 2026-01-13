@@ -57,8 +57,12 @@ const options: swaggerJsdoc.Options = {
               description: 'URL to perform the action',
             },
             code: {
-              type: 'string',
-              description: 'CSS selector or code to execute action',
+              description: 'Playwright code (string, object, or array of actions)',
+              oneOf: [
+                { type: 'string' },
+                { type: 'object' },
+                { type: 'array' }
+              ],
             },
             createdAt: {
               type: 'string',
@@ -87,7 +91,7 @@ const options: swaggerJsdoc.Options = {
               example: 'https://twitter.com/like',
             },
             code: {
-              type: 'string',
+              description: 'Playwright code (can be string or complex action object/array)',
               example: 'button[data-testid="like"]',
             },
           },
@@ -105,7 +109,7 @@ const options: swaggerJsdoc.Options = {
               type: 'string',
             },
             code: {
-              type: 'string',
+              description: 'Playwright code (can be string or complex action object/array)',
             },
           },
         },
