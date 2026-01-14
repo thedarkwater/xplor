@@ -131,12 +131,34 @@ model Action {
   code        Json     # Supports string, object, or array
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  executions  ActionExecution[]
 }
 ```
 
 **Note:** The `code` field accepts flexible JSON:
 - Simple string: `"button[data-testid='like']"`
 - Complex object/array with Playwright actions
+
+### ActionExecution Model (Logs)
+
+```prisma
+model ActionExecution {
+  id          String   @id @default(auto())
+  actionId    String   # Reference to Action
+  userId      String   # GoLogin profile ID
+  success     Boolean  # Execution status
+  data        Json?    # Execution result
+  error       String?  # Error message if failed
+  executedAt  DateTime @default(now())
+  action      Action   @relation(...)
+}
+```
+
+**Automatic Logging:** Every execution is logged automatically when you call `POST /api/actions/execute`
+
+**8 Query Endpoints:** View logs by action, user, success/failure, or get statistics
+
+See [EXECUTION_LOGS.md](./EXECUTION_LOGS.md) for complete logging documentation.
 
 ## API Usage
 
