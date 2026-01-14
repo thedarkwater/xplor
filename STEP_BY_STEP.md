@@ -43,6 +43,7 @@ curl -X POST http://localhost:3000/api/actions/generate \
 
 **Purpose:** Discover the URL/path for the action
 
+**Option A: Create new action**
 ```bash
 curl -X POST http://localhost:3000/api/actions/find-url \
   -H "Content-Type: application/json" \
@@ -50,6 +51,16 @@ curl -X POST http://localhost:3000/api/actions/find-url \
     "actionName": "like",
     "userIds": ["gologin-profile-1"],
     "websiteURL": "https://twitter.com"
+  }'
+```
+
+**Option B: Update existing action**
+```bash
+curl -X POST http://localhost:3000/api/actions/find-url \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actionId": "507f1f77bcf86cd799439011",
+    "userIds": ["gologin-profile-1"]
   }'
 ```
 
@@ -72,7 +83,11 @@ curl -X POST http://localhost:3000/api/actions/find-url \
   - `websiteURL`: "https://twitter.com"
   - `actionName`: "like"
   - `actionURL`: "https://twitter.com/like"
+  - `actionURLTypeVariable`: false
   - `code`: "" (empty, will be filled in Phase 3)
+  - `actionLogs`: [{step: "find-url", timestamp: "...", data: {...}}]
+
+**Action Logs:** Enrichment is tracked in `actionLogs` array (NOT to be confused with `ActionExecution` for execution logs)
 
 **Next:** Use the `actionId` in Phase 3
 

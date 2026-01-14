@@ -1,6 +1,88 @@
-# Action Execution Logs
+# Logging System
 
-## 📊 Overview
+## 📊 Two Types of Logs
+
+### 1. Action Logs (actionLogs) - Enrichment History
+Stored in `Action.actionLogs` field - tracks how action data was discovered/enriched.
+
+**Logged when:**
+- Finding action URL (`/find-url`)
+- Generating Playwright code (`/generate-code`)
+
+**Purpose:** Track the discovery and enrichment process of the action itself.
+
+### 2. Execution Logs (ActionExecution) - Execution History
+Stored in separate `ActionExecution` table - tracks when actions are executed on profiles.
+
+**Logged when:**
+- Executing action (`/execute`)
+
+**Purpose:** Track when and how actions were executed for users.
+
+---
+
+## 🔍 Action Logs (Enrichment)
+
+### What is Logged
+
+Every enrichment step adds an entry to `action.actionLogs`:
+
+**Example after `/find-url`:**
+```json
+{
+  "timestamp": "2026-01-12T23:00:00.000Z",
+  "step": "find-url",
+  "userId": "gologin-1",
+  "data": {
+    "actionURL": "https://twitter.com/like",
+    "actionURLTypeVariable": false
+  }
+}
+```
+
+**Example after `/generate-code`:**
+```json
+{
+  "timestamp": "2026-01-12T23:05:00.000Z",
+  "step": "generate-code",
+  "userId": "gologin-1",
+  "data": {
+    "code": "button[data-testid='like']"
+  }
+}
+```
+
+### View Action Logs
+
+```bash
+# Get action with logs
+curl http://localhost:3000/api/actions/507f1f77bcf86cd799439011
+```
+
+**Response includes:**
+```json
+{
+  "id": "507f1f77bcf86cd799439011",
+  "actionLogs": [
+    {
+      "timestamp": "2026-01-12T23:00:00.000Z",
+      "step": "find-url",
+      "userId": "gologin-1",
+      "data": {...}
+    },
+    {
+      "timestamp": "2026-01-12T23:05:00.000Z",
+      "step": "generate-code",
+      "userId": "gologin-1",
+      "data": {...}
+    }
+  ]
+}
+```
+
+---
+
+## 📋 Execution Logs (Separate Table)
 
 Every time an action is executed via `POST /api/actions/execute`, a log entry is automatically created in the `ActionExecution` table.
 

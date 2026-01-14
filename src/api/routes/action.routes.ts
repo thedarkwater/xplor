@@ -48,7 +48,7 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  * /api/actions/find-url:
  *   post:
  *     summary: Find action URL (Step 1 of 2)
- *     description: Discovers the URL/path for an action. Saves to database with actionURL but empty code.
+ *     description: Discovers the URL/path for an action. Creates new action or updates existing one. Logs enrichment to actionLogs.
  *     tags: [External Services]
  *     requestBody:
  *       required: true
@@ -57,24 +57,28 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *           schema:
  *             type: object
  *             required:
- *               - actionName
  *               - userIds
- *               - websiteURL
  *             properties:
+ *               actionId:
+ *                 type: string
+ *                 example: 507f1f77bcf86cd799439011
+ *                 description: Optional - if provided, updates existing action. If not, creates new action.
  *               actionName:
  *                 type: string
  *                 example: like
+ *                 description: Required if no actionId (for creating new action)
+ *               websiteURL:
+ *                 type: string
+ *                 example: https://twitter.com
+ *                 description: Required if no actionId (for creating new action)
  *               userIds:
  *                 type: array
  *                 items:
  *                   type: string
- *                 example: ["user-id-1", "user-id-2"]
- *               websiteURL:
- *                 type: string
- *                 example: https://twitter.com
+ *                 example: ["user-id-1"]
  *     responses:
  *       200:
- *         description: Action URL found and saved
+ *         description: Action URL found and saved (created or updated)
  *         content:
  *           application/json:
  *             schema:
@@ -90,8 +94,15 @@ router.post('/generate', actionController.generateActionsFromWebsiteHandler);
  *                     type: string
  *                   data:
  *                     type: object
+ *                     properties:
+ *                       actionURL:
+ *                         type: string
+ *                       actionURLTypeVariable:
+ *                         type: boolean
  *       400:
  *         description: Invalid input
+ *       404:
+ *         description: Action not found (if actionId provided)
  */
 router.post('/find-url', actionController.findActionURLHandler);
 

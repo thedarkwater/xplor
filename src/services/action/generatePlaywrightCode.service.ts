@@ -69,11 +69,23 @@ export async function generatePlaywrightCode(
       const data = await response.json() as GenerateCodeResponseData;
 
       if (response.ok && data.code) {
-        // Update action with the generated code
+        // Update action with the generated code and log it
+        const logEntry = {
+          timestamp: new Date().toISOString(),
+          step: 'generate-code',
+          userId,
+          data: {
+            code: data.code,
+          },
+        };
+
         await prisma.action.update({
           where: { id: actionId },
           data: {
             code: data.code,
+            actionLogs: {
+              push: logEntry,
+            },
           },
         });
       }

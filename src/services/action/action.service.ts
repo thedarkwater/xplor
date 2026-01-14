@@ -5,14 +5,18 @@ export interface CreateActionInput {
   websiteURL: string;
   actionName: string;
   actionURL: string;
+  actionURLTypeVariable?: boolean;
   code: Prisma.InputJsonValue;
+  actionLogs?: Prisma.InputJsonValue[];
 }
 
 export interface UpdateActionInput {
   websiteURL?: string;
   actionName?: string;
   actionURL?: string;
+  actionURLTypeVariable?: boolean;
   code?: Prisma.InputJsonValue;
+  actionLogs?: Prisma.InputJsonValue[];
 }
 
 export async function createAction(data: CreateActionInput) {

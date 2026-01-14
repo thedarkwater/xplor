@@ -124,22 +124,25 @@ src/
 
 ```prisma
 model Action {
-  id          String   @id @default(auto())
-  websiteURL  String
-  actionName  String
-  actionURL   String
-  code        Json     # Supports string, object, or array
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  executions  ActionExecution[]
+  id                    String   @id @default(auto())
+  websiteURL            String
+  actionName            String
+  actionURL             String
+  actionURLTypeVariable Boolean  @default(false)  # Is URL generic or specific?
+  code                  Json     # Supports string, object, or array
+  actionLogs            Json[]   @default([])     # Enrichment history
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  executions            ActionExecution[]
 }
 ```
 
-**Note:** The `code` field accepts flexible JSON:
-- Simple string: `"button[data-testid='like']"`
-- Complex object/array with Playwright actions
+**Fields:**
+- `code`: Accepts flexible JSON (string, object, or array)
+- `actionURLTypeVariable`: Whether the URL is generic (reusable) or contains specific IDs
+- `actionLogs`: History of enrichment steps (find-url, generate-code)
 
-### ActionExecution Model (Logs)
+### ActionExecution Model (Execution Logs)
 
 ```prisma
 model ActionExecution {

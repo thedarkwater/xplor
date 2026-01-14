@@ -57,7 +57,7 @@
           }
         },
         {
-          "name": "Find Action URL (Step 1)",
+          "name": "Find Action URL (Step 1) - New Action",
           "request": {
             "method": "POST",
             "header": [
@@ -75,7 +75,29 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "actions", "find-url"]
             },
-            "description": "Find the URL/path for an action. Saves to DB with actionURL, code empty."
+            "description": "Find URL for new action. Creates action in DB with actionURL, actionURLTypeVariable, and logs to actionLogs."
+          }
+        },
+        {
+          "name": "Find Action URL (Step 1) - Update Existing",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actionId\": \"{{actionId}}\",\n  \"userIds\": [\"gologin-profile-1\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/find-url",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "find-url"]
+            },
+            "description": "Find URL for existing action. Updates actionURL, actionURLTypeVariable, and adds log to actionLogs."
           }
         },
         {

@@ -91,24 +91,26 @@ export async function generateActionsFromWebsiteHandler(req: Request, res: Respo
 
 export async function findActionURLHandler(req: Request, res: Response) {
   try {
-    const { actionName, userIds, websiteURL } = req.body;
+    const { actionName, userIds, websiteURL, actionId } = req.body;
     
-    if (!actionName || !userIds || !websiteURL) {
+    if (!userIds || !Array.isArray(userIds)) {
+      res.status(400).json({ error: 'userIds (array) is required' });
+      return;
+    }
+
+    // If no actionId, require actionName and websiteURL to create new action
+    if (!actionId && (!actionName || !websiteURL)) {
       res.status(400).json({ 
-        error: 'actionName, userIds (array), and websiteURL are required' 
+        error: 'If no actionId, actionName and websiteURL are required to create new action' 
       });
       return;
     }
 
-    if (!Array.isArray(userIds)) {
-      res.status(400).json({ error: 'userIds must be an array' });
-      return;
-    }
-
-    const results = await findActionURL(actionName, userIds, websiteURL);
+    const results = await findActionURL(actionName, userIds, websiteURL, actionId);
     res.json(results);
   } catch (error) {
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    const status = error instanceof Error && error.message.includes('not found') ? 404 : 500;
+    res.status(status).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
 }
 

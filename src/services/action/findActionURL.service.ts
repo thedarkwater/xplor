@@ -15,6 +15,7 @@ interface FindURLRequest {
 
 interface FindURLResponseData {
   actionURL?: string;
+  actionURLTypeVariable?: boolean;
   [key: string]: unknown;
 }
 
@@ -29,15 +30,27 @@ interface FindURLResult {
 export async function findActionURL(
   actionName: string,
   userArray: string[],
-  websiteURL: string
+  websiteURL: string,
+  actionId?: string
 ): Promise<FindURLResult[]> {
   const darkwaterURL = ENV.DARKWATER_URL;
   const results: FindURLResult[] = [];
 
+  // If actionId provided, verify it exists
+  if (actionId) {
+    const existingAction = await prisma.action.findUnique({
+      where: { id: actionId },
+    });
+
+    if (!existingAction) {
+      throw new Error(`Action with id ${actionId} not found`);
+    }
+  }
+
   for (const userId of userArray) {
     try {
       const requestBody: FindURLRequest = {
-        prompt: `va sur ${websiteURL}, trouves le lien permettant de faire l'action "${actionName}"`,
+        prompt: `va sur ${websiteURL}, trouves le lien permettant de faire l'action "${actionName}". Essai de savoir si l'URL trouvée est generique (si elle peut varier ou pas, par ex en contenant un id autre que celui de l'utilisateur) Renvoie le resultat en JSON comme ca => results: { actionURL: string, actionURLTypeVariable: false  }"`,
         browser: {
           provider: 'gologin',
           profilId: userId,
@@ -56,25 +69,52 @@ export async function findActionURL(
 
       const data = await response.json() as FindURLResponseData;
 
-      let actionId: string | undefined;
+      let resultActionId: string | undefined;
 
       if (response.ok && data.actionURL) {
-        // Save to database with actionURL but empty code
-        const action = await prisma.action.create({
+        const logEntry = {
+          timestamp: new Date().toISOString(),
+          step: 'find-url',
+          userId,
           data: {
-            websiteURL,
-            actionName,
             actionURL: data.actionURL,
-            code: '', // Will be filled later by generatePlaywrightCode
+            actionURLTypeVariable: data.actionURLTypeVariable ?? false,
           },
-        });
-        actionId = action.id;
+        };
+
+        if (actionId) {
+          // Update existing action
+          const action = await prisma.action.update({
+            where: { id: actionId },
+            data: {
+              actionURL: data.actionURL,
+              actionURLTypeVariable: data.actionURLTypeVariable ?? false,
+              actionLogs: {
+                push: logEntry,
+              },
+            },
+          });
+          resultActionId = action.id;
+        } else {
+          // Create new action
+          const action = await prisma.action.create({
+            data: {
+              websiteURL,
+              actionName,
+              actionURL: data.actionURL,
+              actionURLTypeVariable: data.actionURLTypeVariable ?? false,
+              code: '', // Will be filled later by generatePlaywrightCode
+              actionLogs: [logEntry],
+            },
+          });
+          resultActionId = action.id;
+        }
       }
 
       results.push({
         userId,
         success: response.ok,
-        actionId,
+        actionId: resultActionId,
         data,
       });
     } catch (error) {
