@@ -2,6 +2,7 @@ import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 import actionRoutes from './api/routes/action.routes.js';
+import executionRoutes from './api/routes/actionExecution.routes.js';
 
 export const app = express();
 
@@ -18,6 +19,7 @@ app.get('/api-docs.json', (_req, res) => {
 
 // Routes
 app.use('/api/actions', actionRoutes);
+app.use('/api/executions', executionRoutes);
 
 // Health check
 app.get('/health', (_req, res) => {

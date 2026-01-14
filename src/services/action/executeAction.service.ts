@@ -65,16 +65,40 @@ export async function executeAction(
 
       const data = await response.json();
 
+      // Log execution to database
+      await prisma.actionExecution.create({
+        data: {
+          actionId,
+          userId,
+          success: response.ok,
+          data: data || null,
+          error: null,
+        },
+      });
+
       results.push({
         userId,
         success: response.ok,
         data,
       });
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+
+      // Log failed execution to database
+      await prisma.actionExecution.create({
+        data: {
+          actionId,
+          userId,
+          success: false,
+          data: null,
+          error: errorMessage,
+        },
+      });
+
       results.push({
         userId,
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: errorMessage,
       });
     }
   }

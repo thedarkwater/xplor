@@ -13,6 +13,16 @@ export {
   deleteActionsByWebsite,
   countActionsByWebsite,
   searchActions,
+  getExecutionById,
+  getAllExecutions,
+  getExecutionsByActionId,
+  getExecutionsByUserId,
+  getSuccessfulExecutions,
+  getFailedExecutions,
+  deleteExecution,
+  deleteExecutionsByActionId,
+  countExecutionsByActionId,
+  getExecutionStats,
 } from './services/action/index.js';
 export type { CreateActionInput, UpdateActionInput } from './services/action/index.js';
 export { connectDB, disconnectDB, prisma } from './config/db.js';

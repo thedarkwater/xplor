@@ -34,6 +34,10 @@ const options: swaggerJsdoc.Options = {
         name: 'Action Execution',
         description: 'Execute actions using Playwright automation',
       },
+      {
+        name: 'Action Executions',
+        description: 'Execution logs and statistics',
+      },
     ],
     components: {
       schemas: {
@@ -124,7 +128,7 @@ const options: swaggerJsdoc.Options = {
       },
     },
   },
-  apis: ['./src/api/routes/*.ts', './dist/api/routes/*.js'],
+  apis: ['./src/api/routes/*.ts', './dist/api/routes/*.js', './src/api/routes/**/*.ts', './dist/api/routes/**/*.js'],
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

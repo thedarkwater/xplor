@@ -15,7 +15,24 @@ model Action {
   code        Json
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  executions  ActionExecution[]
 
   @@index([websiteURL, actionName])
   @@map("actions")
+}
+
+model ActionExecution {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  actionId    String   @db.ObjectId
+  action      Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  userId      String
+  success     Boolean
+  data        Json?
+  error       String?
+  executedAt  DateTime @default(now())
+
+  @@index([actionId])
+  @@index([userId])
+  @@index([executedAt])
+  @@map("action_executions")
 }

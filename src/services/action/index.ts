@@ -14,4 +14,16 @@ export {
   countActionsByWebsite,
   searchActions,
 } from './action.service.js';
+export {
+  getExecutionById,
+  getAllExecutions,
+  getExecutionsByActionId,
+  getExecutionsByUserId,
+  getSuccessfulExecutions,
+  getFailedExecutions,
+  deleteExecution,
+  deleteExecutionsByActionId,
+  countExecutionsByActionId,
+  getExecutionStats,
+} from './actionExecution.service.js';
 export type { CreateActionInput, UpdateActionInput } from './action.service.js';
