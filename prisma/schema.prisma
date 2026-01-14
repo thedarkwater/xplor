@@ -12,7 +12,7 @@ model Action {
   websiteURL            String
   actionName            String
   actionURL             String
-  actionURLTypeVariable Boolean  @default(false)
+  actionURLTypeVariable Boolean?
   code                  Json
   actionLogs            Json[]   @default([])
   createdAt             DateTime @default(now())

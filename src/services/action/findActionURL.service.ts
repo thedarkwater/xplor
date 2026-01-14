@@ -67,7 +67,17 @@ export async function findActionURL(
         body: JSON.stringify(requestBody),
       });
 
-      const data = await response.json() as FindURLResponseData;
+      const rawData = await response.json() as any;
+      
+      // Handle different response formats
+      let data: FindURLResponseData;
+      if (rawData.results) {
+        // Format: {results: {actionURL: ..., actionURLTypeVariable: ...}}
+        data = rawData.results as FindURLResponseData;
+      } else {
+        // Format: {actionURL: ..., actionURLTypeVariable: ...}
+        data = rawData as FindURLResponseData;
+      }
 
       let resultActionId: string | undefined;
 
@@ -78,7 +88,7 @@ export async function findActionURL(
           userId,
           data: {
             actionURL: data.actionURL,
-            actionURLTypeVariable: data.actionURLTypeVariable ?? false,
+            actionURLTypeVariable: data.actionURLTypeVariable ?? null,
           },
         };
 
@@ -88,7 +98,7 @@ export async function findActionURL(
             where: { id: actionId },
             data: {
               actionURL: data.actionURL,
-              actionURLTypeVariable: data.actionURLTypeVariable ?? false,
+              actionURLTypeVariable: data.actionURLTypeVariable ?? null,
               actionLogs: {
                 push: logEntry,
               },
@@ -102,13 +112,20 @@ export async function findActionURL(
               websiteURL,
               actionName,
               actionURL: data.actionURL,
-              actionURLTypeVariable: data.actionURLTypeVariable ?? false,
+              actionURLTypeVariable: data.actionURLTypeVariable ?? null,
               code: '', // Will be filled later by generatePlaywrightCode
               actionLogs: [logEntry],
             },
           });
           resultActionId = action.id;
         }
+      } else {
+        // Log the issue for debugging
+        console.error('Failed to save action:', {
+          responseOk: response.ok,
+          hasActionURL: !!data.actionURL,
+          data,
+        });
       }
 
       results.push({

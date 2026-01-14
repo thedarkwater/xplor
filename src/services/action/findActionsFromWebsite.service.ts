@@ -24,7 +24,7 @@ export async function getWebsiteActions(websiteURL: string) {
     prompts: [
       {
         input: {
-          prompt: `quelles sont les actions qu'on peut faire sur facebook (par ex: liker, ajouter un amis, ajouter un groupe...). met dans un array d'action. Fais pareil avec ${websiteURL} et tiktok et renvoie un objet d'array en supprimant facebook`,
+          prompt: `quelles sont les actions qu'on peut faire sur facebook (par ex: liker, ajouter un amis, rechercher des contacts, rechercher des publication, follow des pages, ajouter un groupe...). met dans un array d'action. Fais pareil avec ${websiteURL} et tiktok et renvoie un objet d'array en supprimant facebook`,
         },
         models: ['xai/grok-4'],
         jsonKey: 'actionsList',
