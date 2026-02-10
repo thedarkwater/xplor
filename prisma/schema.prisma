@@ -8,15 +8,15 @@ datasource db {
 }
 
 model Action {
-  id                    String   @id @default(auto()) @map("_id") @db.ObjectId
+  id                    String            @id @default(auto()) @map("_id") @db.ObjectId
   websiteURL            String
   actionName            String
-  actionURL             String
+  actionURL             String?
   actionURLTypeVariable Boolean?
-  code                  Json
-  actionLogs            Json[]   @default([])
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
+  code                  Json?
+  actionLogs            Json[]            @default([])
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
   executions            ActionExecution[]
 
   @@index([websiteURL, actionName])
@@ -24,17 +24,28 @@ model Action {
 }
 
 model ActionExecution {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  actionId    String   @db.ObjectId
-  action      Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
-  userId      String
-  success     Boolean
-  data        Json?
-  error       String?
-  executedAt  DateTime @default(now())
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  actionId   String   @db.ObjectId
+  action     Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  userId     String
+  success    Boolean
+  data       Json?
+  error      String?
+  executedAt DateTime @default(now())
 
   @@index([actionId])
   @@index([userId])
   @@index([executedAt])
   @@map("action_executions")
+}
+
+model Xplor {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @unique
+  mainPlatforms String[] @default([])
+  websiteTypes  String[] @default([])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("xplors")
 }

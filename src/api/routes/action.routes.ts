@@ -5,7 +5,7 @@ const router = Router();
 
 /**
  * @swagger
- * /api/actions/generate:
+ * /api/actions/generate-actions-from-website:
  *   post:
  *     summary: Generate actions from a website using external API
  *     tags: [External Services]
@@ -41,7 +41,55 @@ const router = Router();
  *             schema:
  *               $ref: '#/components/schemas/Error'
  */
-router.post('/generate', actionController.generateActionsFromWebsiteHandler);
+router.post('/generate-actions-from-website', actionController.generateActionsFromWebsiteHandler);
+
+/**
+ * @swagger
+ * /api/actions/add-actions-from-website:
+ *   post:
+ *     summary: Create multiple actions in batch from a website
+ *     tags: [External Services]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - actions
+ *               - websiteURL
+ *             properties:
+ *               actions:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example: ["like", "comment", "share"]
+ *               websiteURL:
+ *                 type: string
+ *                 example: https://instagram.com
+ *     responses:
+ *       200:
+ *         description: Actions created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Action'
+ *       400:
+ *         description: Invalid input
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/add-actions-from-website', actionController.addActionsFromWebsiteHandler);
 
 /**
  * @swagger

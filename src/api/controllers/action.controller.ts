@@ -161,3 +161,24 @@ export async function executeActionHandler(req: Request, res: Response) {
     res.status(404).json({ error: error instanceof Error ? error.message : 'Unknown error' });
   }
 }
+
+export async function addActionsFromWebsiteHandler(req: Request, res: Response) {
+  try {
+    const { actions, websiteURL } = req.body;
+    
+    if (!actions || !Array.isArray(actions)) {
+      res.status(400).json({ error: 'actions (array of strings) is required' });
+      return;
+    }
+
+    if (!websiteURL) {
+      res.status(400).json({ error: 'websiteURL is required' });
+      return;
+    }
+
+    const createdActions = await actionService.createActionsBatch(actions, websiteURL);
+    res.json(createdActions);
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+  }
+}

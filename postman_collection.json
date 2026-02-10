@@ -35,7 +35,7 @@
       "name": "External Services",
       "item": [
         {
-          "name": "Generate Actions (AI)",
+          "name": "Generate Actions from Website (AI)",
           "request": {
             "method": "POST",
             "header": [
@@ -49,11 +49,33 @@
               "raw": "{\n  \"websiteURL\": \"https://instagram.com\"\n}"
             },
             "url": {
-              "raw": "{{baseUrl}}/api/actions/generate",
+              "raw": "{{baseUrl}}/api/actions/generate-actions-from-website",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "actions", "generate"]
+              "path": ["api", "actions", "generate-actions-from-website"]
             },
             "description": "Discover available actions on a website using AI"
+          }
+        },
+        {
+          "name": "Add Actions from Website (Batch)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"actions\": [\"like\", \"comment\", \"share\"],\n  \"websiteURL\": \"https://instagram.com\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/actions/add-actions-from-website",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "actions", "add-actions-from-website"]
+            },
+            "description": "Create multiple actions in batch for a specific website"
           }
         },
         {

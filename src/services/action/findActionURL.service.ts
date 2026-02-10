@@ -69,12 +69,35 @@ export async function findActionURL(
 
       const rawData = await response.json() as any;
       
+      console.log('Raw API response:', JSON.stringify(rawData, null, 2));
+      
       // Handle different response formats
-      let data: FindURLResponseData;
-      if (rawData.results) {
+      let data: FindURLResponseData = {};
+      
+      // Try to extract from result.result (string format)
+      if (rawData.result?.result && typeof rawData.result.result === 'string') {
+        const resultString = rawData.result.result;
+        console.log('Parsing result string:', resultString);
+        
+        // Extract JSON from string like: 'results: { actionURL: "...", actionURLTypeVariable: false }'
+        const jsonMatch = resultString.match(/\{[^}]+\}/);
+        if (jsonMatch) {
+          try {
+            // Clean and parse the JSON
+            const jsonStr = jsonMatch[0]
+              .replace(/actionURL:\s*"([^"]+)"/, '"actionURL": "$1"')
+              .replace(/actionURLTypeVariable:\s*(true|false)/, '"actionURLTypeVariable": $1');
+            const parsed = JSON.parse(jsonStr);
+            data = parsed as FindURLResponseData;
+            console.log('Parsed data:', data);
+          } catch (e) {
+            console.error('Failed to parse JSON from result string:', e);
+          }
+        }
+      } else if (rawData.results) {
         // Format: {results: {actionURL: ..., actionURLTypeVariable: ...}}
         data = rawData.results as FindURLResponseData;
-      } else {
+      } else if (rawData.actionURL) {
         // Format: {actionURL: ..., actionURLTypeVariable: ...}
         data = rawData as FindURLResponseData;
       }
@@ -113,7 +136,7 @@ export async function findActionURL(
               actionName,
               actionURL: data.actionURL,
               actionURLTypeVariable: data.actionURLTypeVariable ?? null,
-              code: '', // Will be filled later by generatePlaywrightCode
+              code: null, // Will be filled later by generatePlaywrightCode
               actionLogs: [logEntry],
             },
           });

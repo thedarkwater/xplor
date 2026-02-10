@@ -4,8 +4,8 @@ import type { Prisma } from '@prisma/client';
 export interface CreateActionInput {
   websiteURL: string;
   actionName: string;
-  actionURL: string;
-  actionURLTypeVariable?: boolean;
+  actionURL?: string | null;
+  actionURLTypeVariable?: boolean | null;
   code: Prisma.InputJsonValue;
   actionLogs?: Prisma.InputJsonValue[];
 }
@@ -13,8 +13,8 @@ export interface CreateActionInput {
 export interface UpdateActionInput {
   websiteURL?: string;
   actionName?: string;
-  actionURL?: string;
-  actionURLTypeVariable?: boolean;
+  actionURL?: string | null;
+  actionURLTypeVariable?: boolean | null;
   code?: Prisma.InputJsonValue;
   actionLogs?: Prisma.InputJsonValue[];
 }
@@ -98,4 +98,23 @@ export async function searchActions(searchTerm: string) {
       createdAt: 'desc',
     },
   });
+}
+
+export async function createActionsBatch(actionNames: string[], websiteURL: string) {
+  const createdActions = await Promise.all(
+    actionNames.map(actionName =>
+      prisma.action.create({
+        data: {
+          websiteURL,
+          actionName,
+          actionURL: null,
+          actionURLTypeVariable: null,
+          code: {},
+          actionLogs: []
+        }
+      })
+    )
+  );
+
+  return createdActions;
 }
